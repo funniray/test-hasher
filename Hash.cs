@@ -135,15 +135,21 @@ namespace hashTest {
                         i++;
                     }
                     Task.WaitAll(tasks.ToArray());
-                    var sortedHashes = new SortedList<int, byte[]>(hashes);
-                    var digests = new byte[0];
 
-                    foreach (byte[] subhash in sortedHashes.Values) {
-                        digests = digests.Concat(subhash).ToArray();
+                    string hash;
+                    if (hashes.Count > 1) {
+                        var sortedHashes = new SortedList<int, byte[]>(hashes);
+                        var digests = new byte[0];
+
+                        foreach (byte[] subhash in sortedHashes.Values) {
+                            digests = digests.Concat(subhash).ToArray();
+                        }
+
+                        var md4 = RhashMD4.Create();
+                        hash = BytesToHex(md4.ComputeHash(digests), null);
+                    } else {
+                        hash = BytesToHex(hashes.Values.FirstOrDefault([]), null);
                     }
-
-                    var md4 = RhashMD4.Create();
-                    string hash = BytesToHex(md4.ComputeHash(digests), null);
 
                     long time = timer.ElapsedMilliseconds;
 
